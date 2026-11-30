@@ -13,7 +13,7 @@ const Sidebar = () => {
   ];
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-base-300 bg-base-200 lg:flex">
+    <aside className="sticky top-0 hidden h-full w-64 shrink-0 flex-col border-r border-base-300 bg-base-200 lg:flex">
       <nav className="flex-1 space-y-1 p-4" aria-label="Main navigation">
         {links.map(({ to, label, icon: Icon }) => (
           <Link

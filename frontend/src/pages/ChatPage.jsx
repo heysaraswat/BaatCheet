@@ -118,7 +118,7 @@ const ChatPage = ({ chatClient, streamError, isStreamLoading, onRetryStream, the
   const streamTheme = theme === "business" ? "str-chat__theme-dark" : "str-chat__theme-light";
 
   return (
-    <div className="chat-page h-[calc(100vh-4rem)] min-h-[30rem]">
+    <div className="chat-page h-full min-h-0">
       <Chat client={chatClient} theme={streamTheme}>
         <Channel channel={channel} PinIndicator={HidePinIndicator}>
           <ChatContents
@@ -162,7 +162,7 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
               className="size-10 shrink-0"
             />
             <div className="min-w-0">
-              <p className="truncate font-semibold text-base-content">{friend?.name || "Conversation"}</p>
+              <p className="break-words font-semibold leading-tight text-base-content">{friend?.name || "Conversation"}</p>
               <p className="text-xs text-base-content/60">
                 {members.length} {members.length === 1 ? "member" : "members"}, {members.filter((member) => member.online).length} online
               </p>
@@ -171,7 +171,7 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
           <div className="flex shrink-0 items-center gap-1.5">
             <button type="button" onClick={onStartCall} className="btn btn-primary btn-sm gap-2 text-white">
               <Video className="size-4" />
-              <span>Video call</span>
+              <span className="max-[380px]:hidden">Video call</span>
             </button>
             <button
               type="button"
@@ -188,7 +188,7 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
         <div className="min-h-0 flex-1">
           <Window>
             <MessageList messageActions={MESSAGE_ACTIONS} />
-            <MessageInput focus />
+            <MessageInput />
           </Window>
         </div>
       </section>
@@ -207,6 +207,7 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
         </div>
       )}
       <Thread
+        autoFocus={false}
         messageActions={MESSAGE_ACTIONS}
         additionalParentMessageProps={{ messageActions: MESSAGE_ACTIONS }}
       />
@@ -241,7 +242,7 @@ const MemberDirectory = ({ members, authUser, onClose }) => (
               />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{name}</p>
+              <p className="break-words text-sm font-medium">{name}</p>
               <p className={`text-xs ${member.online ? "text-success" : "opacity-60"}`}>
                 {member.online ? "Online" : "Offline"}
               </p>

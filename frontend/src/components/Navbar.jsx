@@ -48,17 +48,17 @@ const Navbar = ({ theme, onThemeChange, unreadByUser = {}, unreadCount = 0 }) =>
   });
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center border-b border-base-300 bg-base-200">
-      <div className="container mx-auto flex items-center justify-between gap-4 px-4 sm:px-6">
-        <BrandLogo iconClassName="size-5" />
-        <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center border-b border-base-300 bg-base-200">
+      <div className="container mx-auto flex min-w-0 items-center justify-between gap-2 px-2 sm:gap-4 sm:px-6">
+        <BrandLogo iconClassName="size-5" textClassName="text-base sm:text-2xl" />
+        <div className="flex shrink-0 items-center gap-0 sm:gap-2">
           <div
             ref={messagesMenuRef}
             className={`dropdown dropdown-end ${isMessagesOpen ? "dropdown-open" : ""}`}
           >
             <button
               type="button"
-              className="btn btn-ghost btn-circle relative"
+              className="btn btn-ghost btn-circle btn-sm relative"
               onClick={() => setIsMessagesOpen((open) => !open)}
               aria-label={`Messages${unreadCount ? `, ${unreadCount} unread` : ""}`}
               aria-expanded={isMessagesOpen}
@@ -70,42 +70,44 @@ const Navbar = ({ theme, onThemeChange, unreadByUser = {}, unreadCount = 0 }) =>
                 </span>
               )}
             </button>
-            <ul className="menu dropdown-content z-[60] mt-3 max-h-96 w-72 flex-nowrap overflow-y-auto rounded-2xl border border-base-300 bg-base-100 p-2 shadow-xl sm:w-80">
-              <li className="menu-title"><span>Messages</span></li>
-              {friendsQuery.isLoading ? (
-                <li className="disabled"><span>Loading conversations…</span></li>
-              ) : friendsQuery.isError ? (
-                <li>
-                  <button type="button" onClick={() => friendsQuery.refetch()}>
-                    Could not load conversations. Retry
-                  </button>
-                </li>
-              ) : friends.length === 0 ? (
-                <li className="disabled"><span>No conversations yet.</span></li>
-              ) : friends.map((friend) => {
-                const unread = unreadByUser[friend._id] || 0;
-                return (
-                  <li key={friend._id}>
-                    <Link to={`/chat/${friend._id}`} onClick={() => setIsMessagesOpen(false)}>
-                      <AvatarImage src={friend.profilePic} name={friend.fullName} seed={friend._id} className="size-9" />
-                      <span className="min-w-0 flex-1 truncate">{friend.fullName}</span>
-                      {unread > 0 && <span className="badge badge-primary badge-sm">{unread > 9 ? "9+" : unread}</span>}
-                    </Link>
+            {isMessagesOpen && (
+              <ul className="messages-dropdown-menu menu dropdown-content z-[60] mt-3 max-h-96 w-72 max-w-[calc(100vw-1rem)] flex-nowrap overflow-y-auto rounded-2xl border border-base-300 bg-base-100 p-2 shadow-xl sm:w-80">
+                <li className="menu-title"><span>Messages</span></li>
+                {friendsQuery.isLoading ? (
+                  <li className="disabled"><span>Loading conversations…</span></li>
+                ) : friendsQuery.isError ? (
+                  <li>
+                    <button type="button" onClick={() => friendsQuery.refetch()}>
+                      Could not load conversations. Retry
+                    </button>
                   </li>
-                );
-              })}
-            </ul>
+                ) : friends.length === 0 ? (
+                  <li className="disabled"><span>No conversations yet.</span></li>
+                ) : friends.map((friend) => {
+                  const unread = unreadByUser[friend._id] || 0;
+                  return (
+                    <li key={friend._id}>
+                      <Link to={`/chat/${friend._id}`} onClick={() => setIsMessagesOpen(false)} className="min-w-0 whitespace-normal">
+                        <AvatarImage src={friend.profilePic} name={friend.fullName} seed={friend._id} className="size-9" />
+                        <span className="min-w-0 flex-1 whitespace-normal break-words">{friend.fullName}</span>
+                        {unread > 0 && <span className="badge badge-primary badge-sm">{unread > 9 ? "9+" : unread}</span>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
           <Link
             to="/friends"
-            className={`btn btn-ghost btn-circle lg:hidden ${location.pathname === "/friends" ? "text-primary" : ""}`}
+            className={`btn btn-ghost btn-circle btn-sm lg:hidden ${location.pathname === "/friends" ? "text-primary" : ""}`}
             aria-label="Friends"
           >
             <UsersRound className="size-5" />
           </Link>
           <Link
             to="/notifications"
-            className={`btn btn-ghost btn-circle relative ${location.pathname === "/notifications" ? "text-primary" : ""}`}
+            className={`btn btn-ghost btn-circle btn-sm relative ${location.pathname === "/notifications" ? "text-primary" : ""}`}
             aria-label={`Notifications${incomingRequestCount ? `, ${incomingRequestCount} friend requests` : ""}`}
           >
             <BellIcon className="size-5" />
@@ -117,13 +119,13 @@ const Navbar = ({ theme, onThemeChange, unreadByUser = {}, unreadCount = 0 }) =>
           </Link>
           <ThemeSelector theme={theme} onThemeChange={onThemeChange} />
           {authUser && (
-            <button type="button" className="rounded-full" onClick={() => setIsAvatarPickerOpen(true)} aria-label="Change profile avatar">
-              <AvatarImage src={authUser.profilePic} name={authUser.fullName} seed={authUser._id} className="size-9" />
+            <button type="button" className="shrink-0 rounded-full" onClick={() => setIsAvatarPickerOpen(true)} aria-label="Change profile avatar">
+              <AvatarImage src={authUser.profilePic} name={authUser.fullName} seed={authUser._id} className="size-8 sm:size-9" />
             </button>
           )}
           <button
             type="button"
-            className="btn btn-ghost btn-circle"
+            className="btn btn-ghost btn-circle btn-sm"
             onClick={() => logoutMutation()}
             disabled={isPending}
             aria-label="Log out"

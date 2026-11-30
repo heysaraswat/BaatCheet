@@ -79,7 +79,7 @@ const NotificationsPage = () => {
                         <p className="my-1 text-sm">You&apos;re now connected. Start a conversation!</p>
                         <p className="flex items-center text-xs opacity-70"><ClockIcon className="mr-1 size-3" />Recently</p>
                       </div>
-                      <span className="badge badge-success !bg-emerald-700 !text-white"><MessageSquareIcon className="mr-1 size-3" />Friend</span>
+                      <span className="badge badge-success rounded-full !bg-emerald-700 !text-white"><MessageSquareIcon className="mr-1 size-3" />Friend</span>
                     </div>
                   </article>
                 ))}

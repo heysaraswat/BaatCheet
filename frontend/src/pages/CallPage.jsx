@@ -20,10 +20,18 @@ import "@stream-io/video-react-sdk/dist/css/styles.css";
 
 const STREAM_API_KEY = import.meta.env.VITE_STREAM_API_KEY;
 
+const isMobileDevice = () => {
+  if (typeof navigator === "undefined") return false;
+  return Boolean(navigator.userAgentData?.mobile
+    || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent)));
+};
+
 const CallPage = () => {
   const { id: callId } = useParams();
   const navigate = useNavigate();
   const { authUser, isLoading: isAuthLoading } = useAuthUser();
+  const isMobile = isMobileDevice();
   const [client, setClient] = useState(null);
   const [call, setCall] = useState(null);
   const [isConnecting, setIsConnecting] = useState(true);
@@ -130,11 +138,14 @@ const CallPage = () => {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-base-200 p-4">
-      <div className="w-full max-w-6xl">
+    <main
+      className="call-page flex h-dvh min-h-0 items-center justify-center overflow-hidden bg-base-200 p-2 sm:p-4"
+      data-mobile-device={isMobile}
+    >
+      <div className="h-full min-h-0 w-full max-w-6xl">
         <StreamVideo client={client}>
           <StreamCall call={call}>
-            <CallContent />
+            <CallContent isMobile={isMobile} />
           </StreamCall>
         </StreamVideo>
       </div>
@@ -142,7 +153,7 @@ const CallPage = () => {
   );
 };
 
-const CallContent = () => {
+const CallContent = ({ isMobile }) => {
   const { useCallCallingState } = useCallStateHooks();
   const callingState = useCallCallingState();
   const navigate = useNavigate();
@@ -152,9 +163,14 @@ const CallContent = () => {
   }, [callingState, navigate]);
 
   return (
-    <StreamTheme style={{ color: "var(--str-video__text-color1, #fff)" }}>
+    <StreamTheme style={{ color: "var(--str-video__text-color1, #fff)", height: "100%" }}>
       <SpeakerLayout />
       <CallControls />
+      {isMobile && (
+        <p className="px-3 pb-2 text-center text-sm text-base-content/70" role="status">
+          Screen sharing is available in desktop browsers only. Join this call from a laptop or desktop to share your screen.
+        </p>
+      )}
     </StreamTheme>
   );
 };
