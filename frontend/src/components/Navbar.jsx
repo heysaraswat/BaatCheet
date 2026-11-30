@@ -65,7 +65,7 @@ const Navbar = ({ theme, onThemeChange, unreadByUser = {}, unreadCount = 0 }) =>
             >
               <MessageSquareText className="size-5" />
               {unreadCount > 0 && (
-                <span className="badge badge-error badge-xs absolute -right-1 -top-1 min-w-4 px-1 text-[10px] text-white">
+                <span className="badge badge-error badge-xs absolute -right-1 -top-1 h-5 min-w-5 rounded-full px-1 text-[10px] text-white">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -87,10 +87,10 @@ const Navbar = ({ theme, onThemeChange, unreadByUser = {}, unreadCount = 0 }) =>
                   const unread = unreadByUser[friend._id] || 0;
                   return (
                     <li key={friend._id}>
-                      <Link to={`/chat/${friend._id}`} onClick={() => setIsMessagesOpen(false)} className="min-w-0 whitespace-normal">
+                      <Link to={`/chat/${friend._id}`} onClick={() => setIsMessagesOpen(false)} className="min-w-0 whitespace-normal rounded-xl">
                         <AvatarImage src={friend.profilePic} name={friend.fullName} seed={friend._id} className="size-9" />
                         <span className="min-w-0 flex-1 whitespace-normal break-words">{friend.fullName}</span>
-                        {unread > 0 && <span className="badge badge-primary badge-sm">{unread > 9 ? "9+" : unread}</span>}
+                        {unread > 0 && <span className="badge badge-primary badge-sm min-w-6 rounded-full px-2">{unread > 9 ? "9+" : unread}</span>}
                       </Link>
                     </li>
                   );
@@ -112,7 +112,7 @@ const Navbar = ({ theme, onThemeChange, unreadByUser = {}, unreadCount = 0 }) =>
           >
             <BellIcon className="size-5" />
             {incomingRequestCount > 0 && (
-              <span className="badge badge-error badge-xs absolute -right-1 -top-1 min-w-4 px-1 text-[10px] text-white">
+              <span className="badge badge-error badge-xs absolute -right-1 -top-1 h-5 min-w-5 rounded-full px-1 text-[10px] text-white">
                 {incomingRequestCount > 9 ? "9+" : incomingRequestCount}
               </span>
             )}

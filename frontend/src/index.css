@@ -2,22 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+.chat-page .str-chat {
+  --str-chat__message-bubble-border-radius: 1.25rem;
+  --str-chat__message-actions-box-border-radius: 1rem;
+  --str-chat__message-actions-box-item-border-radius: 0.75rem;
+}
+
 [data-theme="corporate"],
 [data-theme="business"] {
   --pc: 100% 0 0;
 }
 
-.str-chat__channel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
+.chat-page .str-chat__message-bubble {
+  border-radius: 1.25rem !important;
 }
 
-.str-chat__container {
+.chat-page .str-chat__message-actions-box {
+  border-radius: 1rem;
+}
+
+.chat-page .str-chat__container {
   width: 100%;
-  height: 100% !important;
-  margin: 0 auto !important;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -90,7 +97,7 @@
   flex-shrink: 0;
 }
 
-.chat-page .str-chat__thread-container.str-chat__thread > .str-chat__main-panel-inner {
+.chat-page .str-chat__thread-container.str-chat__thread:not(.str-chat__thread--virtualized) > .str-chat__main-panel-inner {
   flex: 1 1 0%;
   height: auto;
   min-height: 0;

@@ -36,7 +36,7 @@ const App = () => {
   if (isLoading) return <div data-theme={theme}><PageLoader /></div>;
 
   return (
-    <div className="min-h-screen" data-theme={theme}>
+    <div className="min-h-[100dvh]" data-theme={theme}>
       <Routes>
         <Route path="/" element={isAuthenticated && isOnboarded ? (
           <Layout showSidebar theme={theme} onThemeChange={handleThemeChange} unreadByUser={streamSession.unreadByUser} unreadCount={Object.values(streamSession.unreadByUser).reduce((sum, count) => sum + count, 0)}>

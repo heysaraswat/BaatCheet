@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { StreamChat } from "stream-chat";
 import toast from "react-hot-toast";
 import { getStreamToken } from "../lib/api.js";
+import { isActiveConversation as isTrackedActiveConversation } from "../lib/activeConversation.js";
 import { getProfileAvatarUrl } from "../lib/avatars.js";
+import NewMessageToast from "../components/NewMessageToast.jsx";
 
 const STREAM_API_KEY = import.meta.env.VITE_STREAM_API_KEY;
 const CONNECTION_TIMEOUT_MS = 15000;
@@ -104,12 +106,21 @@ const useStreamChatSession = (authUser) => {
         }
 
         setSession({ userId, client, unreadByUser: {}, error: "" });
-        let channels = await client.queryChannels(
-          { type: "messaging", members: { $in: [userId] } },
-          { last_message_at: -1 },
-          { state: true, watch: true, presence: true },
-        );
-        if (!active) return;
+        let channels = [];
+        const pendingChannelWatches = new Set();
+        const handledMessageIds = new Set();
+        const getEventChannel = (event) => {
+          const [cidType, ...cidParts] = (event.cid || event.channel?.cid || "").split(":");
+          const channelId = event.channel_id || event.channel?.id || cidParts.join(":");
+          if (!channelId) return null;
+          const channelType = event.channel_type || event.channel?.type || cidType || "messaging";
+          return client.channel(channelType, channelId);
+        };
+        const addChannel = (channel) => {
+          if (!channels.some((current) => current.cid === channel.cid)) {
+            channels = [...channels, channel];
+          }
+        };
 
         const readUnreadCounts = () => {
           const counts = {};
@@ -129,14 +140,80 @@ const useStreamChatSession = (authUser) => {
             current.userId === userId ? { ...current, unreadByUser } : current,
           );
         };
-        const handleNewMessage = (event) => {
-          if (typeof event.channel?.countUnread === "function" && !channels.includes(event.channel)) {
-            channels = [...channels, event.channel];
+        const refreshChannelUnreadCount = (event) => {
+          let channel = typeof event.channel?.countUnread === "function"
+            ? event.channel
+            : channels.find((item) => item.cid === event.cid || item.id === event.channel_id);
+          if (typeof channel?.countUnread !== "function") {
+            channel = getEventChannel(event);
           }
-          refreshUnreadCounts();
-          if (!event.user || event.user.id === userId) return;
-          const channelId = event.channel_id || event.cid?.split(":").pop();
-          const isActiveConversation = channelId && pathnameRef.current === `/chat/${channelId}`;
+          if (typeof channel?.countUnread !== "function") {
+            refreshUnreadCounts();
+            return;
+          }
+          if (event.type === "message.new") addChannel(channel);
+          const friend = Object.values(channel.state.members || {})
+            .map((member) => member.user)
+            .find((user) => user && user.id !== userId);
+          if (!friend) return;
+          const unreadCount = channel.countUnread();
+          setSession((current) => {
+            if (current.userId !== userId) return current;
+            const previousCount = current.unreadByUser[friend.id] || 0;
+            if (previousCount === unreadCount) return current;
+            const unreadByUser = { ...current.unreadByUser };
+            if (unreadCount > 0) unreadByUser[friend.id] = unreadCount;
+            else delete unreadByUser[friend.id];
+            return { ...current, unreadByUser };
+          });
+        };
+        const watchConversationFromEvent = (event) => {
+          const channel = getEventChannel(event);
+          if (!channel || channels.some((current) => current.cid === channel.cid) || pendingChannelWatches.has(channel.cid)) {
+            return;
+          }
+
+          pendingChannelWatches.add(channel.cid);
+          void withTimeout(channel.watch(), "Watching a new conversation timed out.")
+            .then(() => {
+              pendingChannelWatches.delete(channel.cid);
+              if (!active) return;
+              addChannel(channel);
+              refreshChannelUnreadCount({ ...event, channel, type: "message.new" });
+            })
+            .catch((error) => {
+              pendingChannelWatches.delete(channel.cid);
+              console.error("Could not watch a newly added conversation:", error);
+            });
+        };
+        const handleNewMessage = (event) => {
+          refreshChannelUnreadCount(event);
+          if (event.type === "notification.message_new") watchConversationFromEvent(event);
+
+          const sender = event.user || event.message?.user;
+          if (!sender || sender.id === userId) return;
+          const messageId = event.message?.id || event.message_id;
+          if (messageId && handledMessageIds.has(messageId)) return;
+          if (messageId) {
+            handledMessageIds.add(messageId);
+            if (handledMessageIds.size > 200) {
+              handledMessageIds.delete(handledMessageIds.values().next().value);
+            }
+          }
+
+          const channel = getEventChannel(event);
+          const activeChatUserId = pathnameRef.current.match(/^\/chat\/([^/]+)\/?$/)?.[1];
+          const channelMemberIds = Object.values(channel?.state.members || {})
+            .map((member) => member.user?.id || member.user_id);
+          const isActiveConversation = isTrackedActiveConversation(client, channel)
+            || (activeChatUserId && (
+            channelMemberIds.includes(activeChatUserId)
+            || channel?.id === [userId, activeChatUserId].sort().join("-")
+          ));
+          const isMuted = client.userMuteStatus(sender.id)
+            || (typeof channel?.muteStatus === "function" && channel.muteStatus().muted);
+          if (isActiveConversation || isMuted) return;
+
           const audioContext = audioContextRef.current;
           if (audioContext?.state === "running") {
             try {
@@ -157,18 +234,32 @@ const useStreamChatSession = (authUser) => {
               console.warn("Could not play notification audio:", error);
             }
           }
-          if (!isActiveConversation) {
-            toast(`New message from ${event.user.name || "a friend"}`, { icon: "💬" });
-          }
+          toast.custom(
+            (toastInfo) => createElement(NewMessageToast, { toastInfo, user: sender, message: event.message }),
+            { id: messageId ? `new-message-${messageId}` : undefined, duration: 5000, position: "top-right" },
+          );
         };
 
-        refreshUnreadCounts();
         subscriptions = [
           client.on("message.new", handleNewMessage),
-          client.on("message.read", refreshUnreadCounts),
+          client.on("notification.message_new", handleNewMessage),
+          client.on("notification.added_to_channel", watchConversationFromEvent),
+          client.on("message.read", refreshChannelUnreadCount),
         ];
+        const queriedChannels = await client.queryChannels(
+          { type: "messaging", members: { $in: [userId] } },
+          { last_message_at: -1 },
+          { state: true, watch: true, message_limit: 0 },
+        );
+        if (!active) return;
+        const channelsByCid = new Map(channels.map((channel) => [channel.cid, channel]));
+        queriedChannels.forEach((channel) => channelsByCid.set(channel.cid, channel));
+        channels = [...channelsByCid.values()];
+        refreshUnreadCounts();
       } catch (error) {
         console.error("Could not start the app chat session:", error);
+        subscriptions.forEach((subscription) => subscription.unsubscribe());
+        subscriptions = [];
         if (active) {
           setSession({
             userId,

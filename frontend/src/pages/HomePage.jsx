@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircleIcon, MapPinIcon, UserPlusIcon } from "lucide-react";
+import { CheckCircleIcon, MapPinIcon, RefreshCwIcon, UserPlusIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import AvatarImage from "../components/AvatarImage.jsx";
 import {
@@ -35,16 +35,25 @@ const HomePage = () => {
           ) : usersQuery.isError || outgoingQuery.isError ? (
             <div role="alert" className="alert alert-error">Could not load people right now. Please try again.</div>
           ) : usersQuery.data.length === 0 ? (
-            <div className="card bg-base-200 p-6 text-center">
-              <h3 className="mb-2 text-lg font-semibold">No one new to show yet</h3>
-              <p className="opacity-70">Check back later to discover more people.</p>
+            <div className="card rounded-2xl bg-base-200 p-6 text-center">
+              <h3 className="mb-2 text-lg font-semibold">No new people to show yet</h3>
+              <p className="opacity-70">New people will appear here after they finish setting up their profile.</p>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm mx-auto mt-4 gap-2"
+                onClick={() => usersQuery.refetch()}
+                disabled={usersQuery.isFetching}
+              >
+                <RefreshCwIcon className={`size-4 ${usersQuery.isFetching ? "animate-spin" : ""}`} />
+                {usersQuery.isFetching ? "Checking..." : "Check again"}
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
               {usersQuery.data.map((user) => {
                 const requested = outgoingIds.has(user._id);
                 return (
-                  <article key={user._id} className="card bg-base-200 transition-shadow hover:shadow-lg">
+                  <article key={user._id} className="card rounded-2xl bg-base-200 transition-shadow hover:shadow-lg">
                     <div className="card-body space-y-4 p-5">
                       <div className="flex items-center gap-3">
                         <AvatarImage src={user.profilePic} name={user.fullName} seed={user._id} className="size-14" />

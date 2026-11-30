@@ -11,7 +11,7 @@ const ThemeSelector = ({ theme, onThemeChange }) => (
         <li key={option.name}>
           <button
             type="button"
-            className={theme === option.name ? "active" : ""}
+            className={`rounded-full ${theme === option.name ? "active" : ""}`}
             onClick={() => onThemeChange(option.name)}
             aria-pressed={theme === option.name}
           >

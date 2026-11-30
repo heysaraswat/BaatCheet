@@ -4,15 +4,17 @@ import {
   Channel,
   Chat,
   MessageInput,
-  MessageList,
   Thread,
+  VirtualizedMessageList,
   Window,
 } from "stream-chat-react";
 import { MessageSquareText, UsersRound, Video, X } from "lucide-react";
 import toast from "react-hot-toast";
 import AvatarImage from "../components/AvatarImage.jsx";
 import ChatLoader from "../components/ChatLoader.jsx";
+import ChatEmojiPicker from "../components/ChatEmojiPicker.jsx";
 import useAuthUser from "../hooks/useAuthUser.js";
+import { clearActiveConversation, setActiveConversation } from "../lib/activeConversation.js";
 import { getProfileAvatarUrl } from "../lib/avatars.js";
 
 const CHANNEL_TIMEOUT_MS = 15000;
@@ -77,6 +79,12 @@ const ChatPage = ({ chatClient, streamError, isStreamLoading, onRetryStream, the
   }, [authUser?._id, channelStateKey, chatClient, streamError, targetUserId]);
 
   const channel = channelState?.key === channelStateKey ? channelState.channel : null;
+  useEffect(() => {
+    if (!chatClient || !channel) return undefined;
+    setActiveConversation(chatClient, channel);
+    return () => clearActiveConversation(chatClient, channel);
+  }, [chatClient, channel]);
+
   const connectionError = streamError
     || (channelState?.key === channelStateKey ? channelState.error : "")
     || (!authUser?._id || !targetUserId ? "Could not identify this conversation. Return home and try again." : "");
@@ -120,7 +128,7 @@ const ChatPage = ({ chatClient, streamError, isStreamLoading, onRetryStream, the
   return (
     <div className="chat-page h-full min-h-0">
       <Chat client={chatClient} theme={streamTheme}>
-        <Channel channel={channel} PinIndicator={HidePinIndicator}>
+        <Channel channel={channel} PinIndicator={HidePinIndicator} EmojiPicker={ChatEmojiPicker}>
           <ChatContents
             authUser={authUser}
             channel={channel}
@@ -176,7 +184,7 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
             <button
               type="button"
               onClick={() => setShowMemberDrawer(true)}
-              className={`btn btn-square btn-sm ${showMemberDrawer ? "btn-primary" : "btn-ghost"}`}
+              className={`btn btn-circle btn-sm ${showMemberDrawer ? "btn-primary" : "btn-ghost"}`}
               aria-label="Show people in this chat"
               aria-expanded={showMemberDrawer}
               title="People in this chat"
@@ -187,7 +195,7 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
         </div>
         <div className="min-h-0 flex-1">
           <Window>
-            <MessageList messageActions={MESSAGE_ACTIONS} />
+            <VirtualizedMessageList disableDateSeparator={false} messageActions={MESSAGE_ACTIONS} />
             <MessageInput />
           </Window>
         </div>
@@ -201,7 +209,7 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
             onClick={() => setShowMemberDrawer(false)}
             aria-label="Close people panel"
           />
-          <aside className="absolute inset-y-0 right-0 w-80 max-w-[88vw] border-l border-base-300 bg-base-100 p-5 shadow-2xl sm:w-96">
+          <aside className="absolute inset-y-0 right-0 w-80 max-w-[88vw] rounded-2xl border border-base-300 bg-base-100 p-5 shadow-2xl sm:w-96">
             <MemberDirectory members={members} authUser={authUser} onClose={() => setShowMemberDrawer(false)} />
           </aside>
         </div>
@@ -209,6 +217,7 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
       <Thread
         autoFocus={false}
         messageActions={MESSAGE_ACTIONS}
+        virtualized
         additionalParentMessageProps={{ messageActions: MESSAGE_ACTIONS }}
       />
     </div>
@@ -222,7 +231,7 @@ const MemberDirectory = ({ members, authUser, onClose }) => (
         <UsersRound className="size-5 text-primary" />
         People in this chat
       </h2>
-      <button type="button" className="btn btn-ghost btn-sm btn-square" onClick={onClose} aria-label="Close people panel">
+      <button type="button" className="btn btn-ghost btn-sm btn-circle" onClick={onClose} aria-label="Close people panel">
         <X className="size-4" />
       </button>
     </div>
@@ -231,7 +240,7 @@ const MemberDirectory = ({ members, authUser, onClose }) => (
         const isCurrentUser = member.id === authUser?._id;
         const name = isCurrentUser ? `${member.name || authUser.fullName} (You)` : member.name || "Friend";
         return (
-          <div key={member.id} className="flex items-center gap-3">
+          <div key={member.id} className="flex items-center gap-3 rounded-2xl px-3 py-2 transition-colors hover:bg-base-200">
             <div className="relative">
               <AvatarImage src={getProfileAvatarUrl(member.image, member.id)} name={name} seed={member.id} className="size-11" />
               <span

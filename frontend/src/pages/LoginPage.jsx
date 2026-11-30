@@ -20,7 +20,7 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-5xl overflow-hidden rounded-xl border border-primary/25 bg-base-100 shadow-lg lg:flex">
+      <div className="w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/25 bg-base-100 shadow-lg lg:flex">
         <section className="flex w-full flex-col p-6 sm:p-10 lg:w-1/2">
           <div className="mb-8"><BrandLogo /></div>
           {errorMessage && (
@@ -39,7 +39,7 @@ const LoginPage = () => {
                 type="email"
                 autoComplete="email"
                 placeholder="hello@example.com"
-                className="input input-bordered w-full"
+                className="input input-bordered w-full rounded-xl"
                 value={loginData.email}
                 onChange={(event) => setLoginData({ ...loginData, email: event.target.value })}
                 required
@@ -51,7 +51,7 @@ const LoginPage = () => {
                 type="password"
                 autoComplete="current-password"
                 placeholder="Your password"
-                className="input input-bordered w-full"
+                className="input input-bordered w-full rounded-xl"
                 value={loginData.password}
                 onChange={(event) => setLoginData({ ...loginData, password: event.target.value })}
                 required
