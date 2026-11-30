@@ -1,22 +1,22 @@
-import { lazy, Suspense, useState } from "react"
-import { Routes, Route, Navigate } from "react-router"
+import { lazy, Suspense, useState } from "react";
+import { Routes, Route, Navigate } from "react-router";
 
-import HomePage from "./pages/HomePage.jsx"
-import FriendsPage from "./pages/FriendsPage.jsx"
-import SignupPage from "./pages/SignupPage.jsx"
-import LoginPage from "./pages/LoginPage.jsx"
-import OnboardingPage from "./pages/OnboardingPage.jsx"
-import NotificationsPage from "./pages/NotificationsPage.jsx"
-import PageLoader from "./components/PageLoader.jsx"
-import useAuthUser from "./hooks/useAuthUser.js"
-import Layout from "./components/Layout.jsx"
+import HomePage from "./pages/HomePage.jsx";
+import FriendsPage from "./pages/FriendsPage.jsx";
+import SignupPage from "./pages/SignupPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import OnboardingPage from "./pages/OnboardingPage.jsx";
+import NotificationsPage from "./pages/NotificationsPage.jsx";
+import PageLoader from "./components/PageLoader.jsx";
+import useAuthUser from "./hooks/useAuthUser.js";
+import Layout from "./components/Layout.jsx";
 
-import { Toaster } from "react-hot-toast"
-import useStreamChatSession from "./hooks/useStreamChatSession.js"
-import { DEFAULT_THEME, THEME_OPTIONS } from "./lib/themes.js"
+import { Toaster } from "react-hot-toast";
+import useStreamChatSession from "./hooks/useStreamChatSession.js";
+import { DEFAULT_THEME, THEME_OPTIONS } from "./lib/themes.js";
 
-const ChatPage = lazy(() => import("./pages/ChatPage.jsx"))
-const CallPage = lazy(() => import("./pages/CallPage.jsx"))
+const ChatPage = lazy(() => import("./pages/ChatPage.jsx"));
+const CallPage = lazy(() => import("./pages/CallPage.jsx"));
 
 const App = () => {
   const [theme, setTheme] = useState(() => {

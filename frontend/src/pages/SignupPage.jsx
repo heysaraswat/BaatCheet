@@ -26,7 +26,7 @@ const SignupPage = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-8">
-      <div className="border border-primary/25 flex flex-col lg:flex-row w-full max-w-5xl mx-auto bg-base-100 rounded-xl shadow-lg overflow-hidden">
+      <div className="border border-primary/25 flex flex-col lg:flex-row w-full max-w-5xl mx-auto bg-base-100 rounded-2xl shadow-lg overflow-hidden">
 
         {/* Left side */}
         <div className="w-full lg:w-1/2 p-4 sm:p-8 flex flex-col">
@@ -55,7 +55,7 @@ const SignupPage = () => {
                       <span className="label-text">Full Name</span>
                     </label>
                     <input
-                      type="text" placeholder="John Doe" className="input input-bordered w-full"
+                      type="text" placeholder="John Doe" className="input input-bordered w-full rounded-xl"
                       value={signupData.fullName}
                       onChange={(e) => setSignupData({ ...signupData, fullName: e.target.value })}
                       required
@@ -70,7 +70,7 @@ const SignupPage = () => {
                       type="email"
                       autoComplete="email"
                       placeholder="john@example.com"
-                      className="input input-bordered w-full"
+                      className="input input-bordered w-full rounded-xl"
                       value={signupData.email}
                       onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
                       required
@@ -83,7 +83,7 @@ const SignupPage = () => {
                     </label>
                     <input
                       type="password" autoComplete="new-password" minLength={6} placeholder="At least 6 characters"
-                      className="input input-bordered w-full"
+                      className="input input-bordered w-full rounded-xl"
                       value={signupData.password}
                       onChange={(e) => setSignupData({ ...signupData, password: e.target.value })}
                       required

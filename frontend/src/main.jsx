@@ -1,16 +1,15 @@
-import { StrictMode } from "react"
-import { createRoot } from "react-dom/client"
-import "./index.css"
-import "stream-chat-react/dist/css/v2/index.css"
-import App from "./App.jsx"
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
 import {
   QueryClient,
   QueryClientProvider,
-} from "@tanstack/react-query"
+} from "@tanstack/react-query";
+import "./index.css";
+import "stream-chat-react/dist/css/v2/index.css";
+import App from "./App.jsx";
 
-const queryClient = new QueryClient()
-
-import { BrowserRouter } from "react-router";
+const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -20,4 +19,4 @@ createRoot(document.getElementById("root")).render(
       </QueryClientProvider>
     </BrowserRouter>
   </StrictMode>,
-)
+);

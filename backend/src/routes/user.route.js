@@ -1,6 +1,13 @@
 import express from "express";
 import { protectRoute } from "../middleware/auth.middleware.js";
-import { getRecommendedUsers, getMyFriends, acceptFriendRequest, sendFriendRequest, getOutgoingFriendReqs, getFriendRequests } from "../controllers/user.controllers.js";
+import {
+  acceptFriendRequest,
+  getFriendRequests,
+  getMyFriends,
+  getOutgoingFriendReqs,
+  getRecommendedUsers,
+  sendFriendRequest,
+} from "../controllers/user.controllers.js";
 
 const router = express.Router();
 

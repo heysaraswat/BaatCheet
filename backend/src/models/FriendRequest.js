@@ -16,7 +16,7 @@ const friendRequestSchema = new mongoose.Schema(
       type: String,
       enum: ["pending", "accepted"],
       default: "pending",
-    }, 
+    },
   },
   {
     timestamps: true,
