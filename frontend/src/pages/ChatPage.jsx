@@ -8,7 +8,7 @@ import {
   VirtualizedMessageList,
   Window,
 } from "stream-chat-react";
-import { MessageSquareText, UsersRound, Video, X } from "lucide-react";
+import { MessageSquareText, Send, Trash2, UsersRound, Video, X } from "lucide-react";
 import toast from "react-hot-toast";
 import AvatarImage from "../components/AvatarImage.jsx";
 import ChatLoader from "../components/ChatLoader.jsx";
@@ -20,6 +20,19 @@ import { getProfileAvatarUrl } from "../lib/avatars.js";
 const CHANNEL_TIMEOUT_MS = 15000;
 const MESSAGE_ACTIONS = ["delete", "edit", "markUnread", "mute", "quote", "react", "reply"];
 const HidePinIndicator = () => null;
+const KeepInputFocusedSendButton = ({ sendMessage, ...buttonProps }) => (
+  <button
+    {...buttonProps}
+    type="button"
+    aria-label="Send"
+    className="str-chat__send-button"
+    data-testid="send-button"
+    onPointerDown={(event) => event.preventDefault()}
+    onClick={sendMessage}
+  >
+    <Send aria-hidden="true" />
+  </button>
+);
 
 const withTimeout = (promise) =>
   new Promise((resolve, reject) => {
@@ -41,6 +54,7 @@ const ChatPage = ({ chatClient, streamError, isStreamLoading, onRetryStream, the
   const navigate = useNavigate();
   const { authUser } = useAuthUser();
   const [channelState, setChannelState] = useState(null);
+  const [isClearingChat, setIsClearingChat] = useState(false);
   const [retryAttempt, setRetryAttempt] = useState(0);
   const channelStateKey = `${authUser?._id || ""}:${targetUserId || ""}:${retryAttempt}`;
 
@@ -101,6 +115,26 @@ const ChatPage = ({ chatClient, streamError, isStreamLoading, onRetryStream, the
     }
   };
 
+  const handleClearChat = async () => {
+    if (!channel || isClearingChat) return;
+    const confirmed = window.confirm(
+      "Clear this chat for you? Existing messages will be removed only from your view. The other person will keep their messages. New messages will still appear.",
+    );
+    if (!confirmed) return;
+
+    setIsClearingChat(true);
+    try {
+      await channel.hide(null, true);
+      toast.success("Chat cleared for you.");
+      navigate("/");
+    } catch (error) {
+      console.error("Could not clear chat:", error);
+      toast.error("Could not clear this chat. Please try again.");
+    } finally {
+      setIsClearingChat(false);
+    }
+  };
+
   const handleRetry = () => {
     setRetryAttempt((attempt) => attempt + 1);
     if (streamError) {
@@ -128,12 +162,19 @@ const ChatPage = ({ chatClient, streamError, isStreamLoading, onRetryStream, the
   return (
     <div className="chat-page h-full min-h-0">
       <Chat client={chatClient} theme={streamTheme}>
-        <Channel channel={channel} PinIndicator={HidePinIndicator} EmojiPicker={ChatEmojiPicker}>
+        <Channel
+          channel={channel}
+          PinIndicator={HidePinIndicator}
+          EmojiPicker={ChatEmojiPicker}
+          SendButton={KeepInputFocusedSendButton}
+        >
           <ChatContents
             authUser={authUser}
             channel={channel}
             client={chatClient}
             onStartCall={handleVideoCall}
+            onClearChat={handleClearChat}
+            isClearingChat={isClearingChat}
           />
         </Channel>
       </Chat>
@@ -141,7 +182,7 @@ const ChatPage = ({ chatClient, streamError, isStreamLoading, onRetryStream, the
   );
 };
 
-const ChatContents = ({ authUser, channel, client, onStartCall }) => {
+const ChatContents = ({ authUser, channel, client, onStartCall, onClearChat, isClearingChat }) => {
   const [members, setMembers] = useState([]);
   const [showMemberDrawer, setShowMemberDrawer] = useState(false);
   const friend = members.find((member) => member.id !== authUser?._id);
@@ -210,7 +251,13 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
             aria-label="Close people panel"
           />
           <aside className="absolute inset-y-0 right-0 w-80 max-w-[88vw] rounded-2xl border border-base-300 bg-base-100 p-5 shadow-2xl sm:w-96">
-            <MemberDirectory members={members} authUser={authUser} onClose={() => setShowMemberDrawer(false)} />
+            <MemberDirectory
+              members={members}
+              authUser={authUser}
+              onClose={() => setShowMemberDrawer(false)}
+              onClearChat={onClearChat}
+              isClearingChat={isClearingChat}
+            />
           </aside>
         </div>
       )}
@@ -224,7 +271,7 @@ const ChatContents = ({ authUser, channel, client, onStartCall }) => {
   );
 };
 
-const MemberDirectory = ({ members, authUser, onClose }) => (
+const MemberDirectory = ({ members, authUser, onClose, onClearChat, isClearingChat }) => (
   <div className="flex h-full flex-col">
     <div className="mb-6 flex items-center justify-between">
       <h2 className="flex items-center gap-2 font-semibold">
@@ -266,6 +313,15 @@ const MemberDirectory = ({ members, authUser, onClose }) => (
       <p className="text-sm font-medium">Keep the conversation going</p>
       <p className="mt-1 text-xs opacity-70">Send a message or start a video call together.</p>
     </div>
+    <button
+      type="button"
+      className="btn btn-outline btn-error mt-4 w-full justify-start rounded-2xl"
+      onClick={onClearChat}
+      disabled={isClearingChat}
+    >
+      {isClearingChat ? <span className="loading loading-spinner loading-sm" /> : <Trash2 className="size-4" />}
+      Clear chat for me
+    </button>
   </div>
 );
 

@@ -26,7 +26,7 @@ const ProfileAvatarPicker = ({ authUser, onClose }) => {
   return (
     <div className="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">
       <button type="button" className="modal-backdrop" onClick={onClose} aria-label="Close avatar picker" />
-      <div className="modal-box z-[1] max-w-lg">
+      <div className="modal-box z-[1] max-w-lg rounded-3xl">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h2 id="avatar-picker-title" className="text-xl font-bold">Choose your avatar</h2>
