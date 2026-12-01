@@ -35,7 +35,7 @@ const SignupPage = () => {
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="alert alert-error mb-4" role="alert">
+            <div className="alert alert-error mb-4 rounded-xl" role="alert">
               <span>{errorMessage}</span>
             </div>
           )}
@@ -95,7 +95,7 @@ const SignupPage = () => {
                   {/*Terms and Conditions */}
                   <div className="form-control">
                     <label className="label cursor-pointer justify-start gap-2">
-                      <input type="checkbox" className="checkbox checkbox-sm" required />
+                      <input type="checkbox" className="checkbox checkbox-sm checkbox-success rounded-md" required />
                       <span className="text-xs leading-tight">
                         I agree to the {" "}
                         <span className="text-primary hover:underline">terms of service</span> and {" "}

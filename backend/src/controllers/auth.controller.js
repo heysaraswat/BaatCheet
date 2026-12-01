@@ -1,4 +1,5 @@
 import { upsertStreamUser } from "../lib/stream.js";
+import { serializeAuthenticatedUser } from "../lib/userSerializer.js";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 
@@ -53,7 +54,7 @@ export async function signup(req, res) {
 
     res.status(201).json({
       success: true,
-      user: newUser,
+      user: serializeAuthenticatedUser(newUser),
     });
   } catch (error) {
     console.log("Error in signup controller", error);
@@ -88,7 +89,7 @@ export async function login(req, res) {
       secure: process.env.NODE_ENV === "production",
     });
 
-    res.status(200).json({ success: true, user: user });
+    res.status(200).json({ success: true, user: serializeAuthenticatedUser(user) });
   } catch (error) {
     console.log("Error in login controller", error);
     res.status(500).json({ message: "Internal server error" });
@@ -145,7 +146,7 @@ export async function onboard(req, res) {
       console.error("Error updating Stream user:", streamError.message);
     }
 
-    res.status(200).json({ success: true, user: updatedUser });
+    res.status(200).json({ success: true, user: serializeAuthenticatedUser(updatedUser) });
   } catch (error) {
     console.error("Onboarding error:", error);
     res.status(500).json({ message: "Internal server error" });

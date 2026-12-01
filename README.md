@@ -6,6 +6,7 @@ BaatCheet is a responsive, real-time chat application for meeting people, buildi
 
 ## Features
 
+- Public landing page introducing BaatCheet and helping new users get started.
 - Sign up, log in, and complete a user profile.
 - Discover people and send or accept friend requests.
 - Chat in real time with message reactions, replies/threads, and an emoji picker.

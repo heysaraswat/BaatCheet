@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import FriendRequest from "../models/FriendRequest.js";
+import { serializePublicProfile } from "../lib/userSerializer.js";
 
 export async function getRecommendedUsers(req, res) {
   try {
@@ -12,9 +13,11 @@ export async function getRecommendedUsers(req, res) {
         { _id: { $nin: currentUser.friends } },
         { isOnboarded: true },
       ],
-    });
+    })
+      .select("_id fullName bio profilePic location")
+      .lean();
 
-    res.status(200).json({ recommendedUsers });
+    res.status(200).json({ recommendedUsers: recommendedUsers.map(serializePublicProfile) });
   } catch (error) {
     console.error("Error in getRecommendedUsers controller", error.message);
     res.status(500).json({ message: "Internal Server Error" });

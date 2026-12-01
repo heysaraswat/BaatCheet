@@ -24,7 +24,7 @@ const LoginPage = () => {
         <section className="flex w-full flex-col p-6 sm:p-10 lg:w-1/2">
           <div className="mb-8"><BrandLogo /></div>
           {errorMessage && (
-            <div className="alert alert-error mb-4" role="alert">
+            <div className="alert alert-error mb-4 rounded-xl" role="alert">
               <span>{errorMessage}</span>
             </div>
           )}

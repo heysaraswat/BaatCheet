@@ -1,5 +1,6 @@
 import express from "express";
 import { signup, login, logout, onboard } from "../controllers/auth.controller.js";
+import { serializeAuthenticatedUser } from "../lib/userSerializer.js";
 import { protectRoute } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
@@ -11,7 +12,7 @@ router.post("/logout", logout);
 router.post("/onboarding", protectRoute, onboard);
 
 router.get("/me", protectRoute, (req, res) => {
-  res.status(200).json({ success: true, user: req.user });
+  res.status(200).json({ success: true, user: serializeAuthenticatedUser(req.user) });
 });
 
 export default router;
